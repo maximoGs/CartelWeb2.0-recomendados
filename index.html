@@ -1,0 +1,1893 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Paisana &amp; Red Selecta | Cartelera Interactiva Mendoza</title>
+  <meta name="description" content="Cartelera interactiva oficial: Red Bambú, Newrock Retro, Fiesta House Mendoza y Tienda Paisana Bebidas." />
+  <meta name="theme-color" content="#050507" />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Cartelera Selecta — Mendoza" />
+  <meta property="og:description" content="Red Bambú • Newrock • Fiesta House • Paisana Bebidas. Deslizá y accedé directo." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="assets/logo-paisana.jpg" />
+  <link rel="icon" type="image/jpeg" href="assets/logo-paisana.jpg" />
+
+  <!-- Tipografías: Art Déco Escultórico (Cinzel + Cormorant), Brutalismo Técnico (Space Mono) y UI Limpia (Plus Jakarta Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Cormorant+Garamond:ital,wght@1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+  <!-- TailwindCSS CDN (Arquitectura Monolítica Estática) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: {
+              950: '#040406',
+              900: '#08070B',
+              850: '#0E0C13',
+              800: '#15121C'
+            },
+            gold: {
+              300: '#F3DC9B',
+              400: '#E2BE66',
+              500: '#C9A24D',
+              600: '#9E7A2F',
+              700: '#6E521B'
+            },
+            burgundy: {
+              400: '#D44860',
+              500: '#A6263D',
+              600: '#7D192B',
+              700: '#540F1C',
+              900: '#2A060D'
+            },
+            ivory: '#F5EFE6'
+          },
+          fontFamily: {
+            deco: ['Cinzel', 'Georgia', 'serif'],
+            editorial: ['Cormorant Garamond', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+            mono: ['Space Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --phi: 1.61803398875;
+      --ease-phi: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-silk: cubic-bezier(0.382, 0, 0.236, 1);
+
+      --obsidian: #050507;
+      --gold-antique: #C9A24D;
+      --gold-bright: #E8C878;
+      --gold-pale: #F7E7BA;
+      --burgundy-deep: #7D192B;
+      --burgundy-vivid: #B8324B;
+
+      --active-accent: #C9A24D;
+      --active-accent-soft: rgba(201, 162, 77, 0.28);
+      --active-secondary: #7D192B;
+    }
+
+    body[data-theme="gold"] {
+      --active-accent: #D4AF37;
+      --active-accent-soft: rgba(212, 175, 55, 0.26);
+      --active-secondary: #6E521B;
+    }
+
+    body[data-theme="burgundy"] {
+      --active-accent: #C83E55;
+      --active-accent-soft: rgba(166, 38, 61, 0.34);
+      --active-secondary: #D4AF37;
+    }
+
+    body[data-theme="crimson"] {
+      --active-accent: #D6455D;
+      --active-accent-soft: rgba(184, 50, 75, 0.32);
+      --active-secondary: #E2BE66;
+    }
+
+    body[data-theme="reserve"] {
+      --active-accent: #E2BE66;
+      --active-accent-soft: rgba(226, 190, 102, 0.28);
+      --active-secondary: #8E1F33;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--obsidian);
+      color: #F5EFE6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ========================================================================
+       CAPA 0: ESCENARIO CINEMATOGRÁFICO HEREDADO Y REFINADO (DOBLE BUFFER)
+       ======================================================================== */
+    .cinema-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(125, 25, 43, 0.18) 0%, transparent 60%),
+        #050507;
+      pointer-events: none;
+    }
+
+    .cinema-backdrop {
+      position: absolute;
+      inset: -4%;
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+      opacity: 0;
+      filter: saturate(0.88) contrast(1.08) brightness(0.42);
+      will-change: transform, opacity;
+      transition: opacity 1.15s var(--ease-silk);
+    }
+
+    .cinema-backdrop.active {
+      opacity: 1;
+    }
+
+    .cinema-backdrop.active.motion-a {
+      animation: kenBurnsA 22s ease-in-out infinite alternate;
+    }
+
+    .cinema-backdrop.active.motion-b {
+      animation: kenBurnsB 22s ease-in-out infinite alternate;
+    }
+
+    @keyframes kenBurnsA {
+      0%   { transform: scale(1.02) translate3d(0%, 0%, 0); }
+      100% { transform: scale(1.09) translate3d(-1.2%, -0.8%, 0); }
+    }
+
+    @keyframes kenBurnsB {
+      0%   { transform: scale(1.08) translate3d(1.2%, 0.6%, 0); }
+      100% { transform: scale(1.02) translate3d(-0.5%, -0.4%, 0); }
+    }
+
+    .cinema-color-wash {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 68% 55% at 50% 42%, var(--active-accent-soft) 0%, transparent 72%),
+        radial-gradient(circle at 85% 15%, rgba(125, 25, 43, 0.24) 0%, transparent 55%);
+      transition: background 0.9s var(--ease-silk);
+    }
+
+    .cinema-vignette {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(4, 4, 6, 0.92) 0%, rgba(4, 4, 6, 0.56) 28%, rgba(4, 4, 6, 0.68) 72%, rgba(4, 4, 6, 0.97) 100%),
+        radial-gradient(circle at 50% 50%, transparent 30%, rgba(4, 4, 6, 0.88) 100%);
+    }
+
+    /* Textura sutil de grano editorial analógico */
+    .grain-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.038;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* ========================================================================
+       CAPA 1: LIENZO DE ESPIRAL ÁUREA Y POLVO DE ORO (#phiCanvas)
+       ======================================================================== */
+    #phiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* ========================================================================
+       ORNAMENTACIÓN ART DÉCO + ESTRUCTURA BRUTALISTA
+       ======================================================================== */
+    .deco-grid-frame {
+      border-left: 1px solid rgba(201, 162, 77, 0.14);
+      border-right: 1px solid rgba(201, 162, 77, 0.14);
+    }
+
+    /* Pestañas superiores estilo riel brutalista evolucionado */
+    .pillars-scroll {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .pillars-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pillar-tab {
+      position: relative;
+      transition: color 0.35s ease, background-color 0.35s ease, border-color 0.35s ease;
+    }
+
+    .pillar-tab::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--active-accent), transparent);
+      transform: scaleX(0);
+      transition: transform 0.45s var(--ease-phi);
+    }
+
+    .pillar-tab[aria-selected="true"] {
+      color: #F7E7BA;
+      background: linear-gradient(180deg, rgba(201, 162, 77, 0.13) 0%, rgba(125, 25, 43, 0.16) 100%);
+      border-color: rgba(212, 175, 55, 0.55);
+    }
+
+    .pillar-tab[aria-selected="true"]::after {
+      transform: scaleX(1);
+    }
+
+    /* ========================================================================
+       CARRUSEL TÁCTIL 60FPS CON PEEK SIMÉTRICO Y ESCALA DE PROFUNDIDAD
+       ======================================================================== */
+    .carousel-viewport {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      touch-action: pan-y pinch-zoom;
+      user-select: none;
+      -webkit-user-select: none;
+      padding: 10px 0 18px;
+    }
+
+    .carousel-track {
+      display: flex;
+      align-items: stretch;
+      gap: var(--slide-gap, 18px);
+      will-change: transform;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .carousel-track.is-animating {
+      transition: transform 0.62s var(--ease-phi);
+    }
+
+    .carousel-slide {
+      flex: 0 0 var(--slide-width, min(86vw, 430px));
+      width: var(--slide-width, min(86vw, 430px));
+      position: relative;
+      transform: scale(0.925);
+      opacity: 0.44;
+      filter: brightness(0.72);
+      transition:
+        transform 0.62s var(--ease-phi),
+        opacity 0.52s var(--ease-silk),
+        filter 0.52s var(--ease-silk);
+      cursor: pointer;
+    }
+
+    @media (min-width: 768px) {
+      .carousel-viewport {
+        --slide-width: 452px;
+        --slide-gap: 26px;
+      }
+    }
+
+    .carousel-slide.is-active {
+      transform: scale(1);
+      opacity: 1;
+      filter: brightness(1);
+      cursor: default;
+      z-index: 3;
+    }
+
+    /* Tarjeta Monolítica Art Déco / Brutalista */
+    .deco-card {
+      position: relative;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background:
+        linear-gradient(168deg, rgba(19, 16, 24, 0.92) 0%, rgba(7, 6, 10, 0.97) 62%, rgba(14, 8, 12, 0.98) 100%);
+      border: 1px solid rgba(201, 162, 77, 0.30);
+      box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.88),
+        inset 0 1px 0 rgba(247, 231, 186, 0.12);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      transition: border-color 0.5s ease, box-shadow 0.6s ease;
+    }
+
+    .carousel-slide.is-active .deco-card {
+      border-color: rgba(212, 175, 55, 0.62);
+      box-shadow:
+        0 32px 85px rgba(0, 0, 0, 0.92),
+        0 0 48px var(--active-accent-soft),
+        inset 0 0 0 1px rgba(212, 175, 55, 0.14);
+    }
+
+    .carousel-slide.is-active .deco-card[data-card-accent="burgundy"] {
+      border-color: rgba(196, 56, 80, 0.68);
+    }
+
+    /* Doble filete interior Art Déco */
+    .deco-inner-hairline {
+      position: absolute;
+      inset: 7px;
+      border: 1px solid rgba(201, 162, 77, 0.13);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Esquinas escalonadas Art Déco / Brutalistas (evolución de .optic-corner) */
+    .deco-corner {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      pointer-events: none;
+      z-index: 4;
+      border-color: var(--card-corner, #D4AF37);
+      border-style: solid;
+      transition: transform 0.45s var(--ease-phi), opacity 0.45s ease;
+    }
+    .dc-tl { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+    .dc-tr { top: -1px; right: -1px; border-width: 2px 2px 0 0; }
+    .dc-bl { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; }
+    .dc-br { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+
+    /* Texto en oro líquido / borgoña editorial (heredado de .title-liquid-gold) */
+    .liquid-gold-text {
+      background: linear-gradient(
+        115deg,
+        #F7E7BA 0%,
+        #E2BE66 35%,
+        #C9A24D 65%,
+        #F7E7BA 100%
+      );
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: goldShimmer 9s linear infinite;
+    }
+
+    .liquid-burgundy-text {
+      background: linear-gradient(
+        115deg,
+        #F7E7BA 0%,
+        #E56B81 42%,
+        #B8324B 72%,
+        #F3DC9B 100%
+      );
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: goldShimmer 9s linear infinite;
+    }
+
+    @keyframes goldShimmer {
+      0%   { background-position: 0% center; }
+      100% { background-position: 200% center; }
+    }
+
+    /* Botón CTA Brutalista de Alta Conversión con barrido metálico */
+    .cta-brutalist {
+      position: relative;
+      overflow: hidden;
+      transition:
+        transform 0.28s var(--ease-phi),
+        box-shadow 0.35s var(--ease-phi),
+        border-color 0.3s ease,
+        background-color 0.3s ease;
+    }
+
+    .cta-brutalist::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -110%;
+      width: 65%;
+      height: 100%;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 248, 228, 0.28),
+        transparent
+      );
+      transform: skewX(-22deg);
+      transition: left 0.65s var(--ease-phi);
+      pointer-events: none;
+    }
+
+    .cta-brutalist:hover::before,
+    .cta-brutalist:focus-visible::before {
+      left: 145%;
+    }
+
+    .cta-brutalist:active {
+      transform: translateY(1px) scale(0.992);
+    }
+
+    /* Segmentos de progreso inferiores */
+    .progress-segment-fill {
+      width: 0%;
+      transition: width 0.1s linear;
+    }
+
+    /* Modal QR Óptico (Fondo sólido de alto contraste) */
+    .qr-modal-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      background-color: rgba(4, 4, 6, 0.94);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      transition: opacity 0.32s var(--ease-silk);
+    }
+    .qr-modal-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .qr-modal-panel {
+      background: linear-gradient(170deg, #110E17 0%, #07060A 100%);
+      transform: translateY(16px) scale(0.96);
+      transition: transform 0.38s var(--ease-phi);
+    }
+    .qr-modal-backdrop.is-open .qr-modal-panel {
+      transform: translateY(0) scale(1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .cinema-backdrop.active.motion-a,
+      .cinema-backdrop.active.motion-b,
+      .liquid-gold-text,
+      .liquid-burgundy-text {
+        animation: none !important;
+      }
+      .carousel-track.is-animating,
+      .carousel-slide {
+        transition-duration: 0.2s !important;
+      }
+    }
+  </style>
+</head>
+
+<body data-theme="gold" class="selection:bg-gold-500/30 selection:text-gold-300">
+
+  <!-- ========================================================================
+       CAPA 0: ESCENARIO CINEMATOGRÁFICO FULL-BLEED (HERENCIA DEL REPOSITORIO)
+       ======================================================================== -->
+  <div class="cinema-stage" aria-hidden="true">
+    <div class="cinema-backdrop active motion-a" id="backdropA"></div>
+    <div class="cinema-backdrop motion-b" id="backdropB"></div>
+    <div class="cinema-color-wash"></div>
+    <div class="cinema-vignette"></div>
+  </div>
+
+  <!-- ========================================================================
+       CAPA 1: GEOMETRÍA ÁUREA Y PARTÍCULAS DORADAS / BORGOÑA
+       ======================================================================== -->
+  <canvas id="phiCanvas" aria-hidden="true"></canvas>
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <!-- ========================================================================
+       CAPA 2: ESTRUCTURA PRINCIPAL ART DÉCO / BRUTALISTA (MOBILE-FIRST + DESKTOP)
+       ======================================================================== -->
+  <div class="relative z-10 min-h-[100dvh] flex flex-col justify-between max-w-5xl mx-auto deco-grid-frame">
+
+    <!-- CABECERA ARQUITECTÓNICA (EVOLUCIÓN DE .brand-crest) -->
+    <header class="w-full border-b border-gold-500/20 bg-obsidian-950/80 backdrop-blur-md px-3.5 sm:px-8 py-2.5 sm:py-3">
+      <div class="flex items-center justify-between gap-2.5">
+        <!-- Emblema + Identidad -->
+        <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <div class="relative w-10 h-10 sm:w-11 sm:h-11 shrink-0 p-[2px] bg-gradient-to-br from-gold-300 via-gold-500 to-burgundy-600 shadow-[0_0_24px_rgba(201,162,77,0.32)]">
+            <div class="w-full h-full bg-obsidian-950 flex items-center justify-center overflow-hidden relative">
+              <!-- Fallback Monograma Art Déco subyacente por si se aloja el HTML sin carpeta assets/ -->
+              <svg class="w-5 h-5 text-gold-400 absolute" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <path d="M16 3L28 16L16 29L4 16L16 3Z" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M16 8L23 16L16 24L9 16L16 8Z" stroke="currentColor" stroke-width="1" opacity="0.65"/>
+                <circle cx="16" cy="16" r="2.2" fill="currentColor"/>
+              </svg>
+              <img
+                src="assets/logo-paisana.jpg"
+                alt="Emblema Paisana &amp; Red Selecta"
+                class="w-full h-full object-cover relative z-10"
+                onerror="this.style.display='none'"
+              />
+            </div>
+          </div>
+
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="font-deco font-extrabold text-[11px] sm:text-sm tracking-[0.11em] sm:tracking-[0.18em] text-ivory whitespace-nowrap">
+                CARTELERA SELECTA
+              </span>
+              <span class="hidden sm:inline-block w-1.5 h-1.5 rotate-45 bg-gold-400"></span>
+              <span class="hidden sm:inline font-mono text-[10px] tracking-[0.2em] text-gold-400/80 uppercase">
+                EDICIÓN II
+              </span>
+            </div>
+            <p class="font-mono text-[9.5px] sm:text-[11px] tracking-[0.14em] sm:tracking-[0.22em] text-gold-400 uppercase whitespace-nowrap">
+              <span class="sm:hidden">MENDOZA · RED OFICIAL</span>
+              <span class="hidden sm:inline">MENDOZA · CURADURÍA &amp; EXPERIENCIAS</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Telemetría Brutalista + Botón QR Contextual -->
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div class="px-2.5 py-1 border border-gold-500/25 bg-obsidian-900/90 font-mono text-xs tracking-[0.16em] text-gold-300" aria-live="polite">
+            <span id="activeSlideNumber" class="font-bold text-ivory">01</span><span class="text-gold-500/60">/04</span>
+          </div>
+
+          <button
+            type="button"
+            id="openQrModalBtn"
+            class="group flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 border border-gold-500/35 hover:border-gold-300 bg-obsidian-900/90 hover:bg-gold-500/10 text-gold-300 transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-gold-300"
+            aria-label="Mostrar código QR de la tarjeta actual"
+            title="Ver código QR escaneable"
+          >
+            <svg class="w-4 h-4 text-gold-400 group-hover:scale-105 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" />
+              <rect x="14" y="3" width="7" height="7" />
+              <rect x="3" y="14" width="7" height="7" />
+              <path d="M14 14h3v3h-3zM18 18h3v3h-3zM18 14h3M14 18v3" />
+            </svg>
+            <span class="hidden sm:inline font-mono text-[11px] tracking-[0.16em] uppercase">QR</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- RIEL INTERACTIVO DE PESTAÑAS (4 COLUMNAS VISIBLES EN MÓVIL + DESKTOP) -->
+      <nav
+        class="pillars-scroll mt-2.5 pt-2 border-t border-white/10 grid grid-cols-4 sm:flex items-center gap-1 sm:gap-2"
+        role="tablist"
+        aria-label="Pestañas de propuestas destacadas"
+        id="carouselTabs"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected="true"
+          aria-controls="slide-0"
+          data-tab-index="0"
+          class="pillar-tab px-1.5 sm:px-3 py-1.5 border border-white/10 font-mono text-[9.5px] sm:text-[11px] tracking-[0.06em] sm:tracking-[0.14em] uppercase text-ivory/55 hover:text-ivory text-center whitespace-nowrap focus:outline-none"
+        >
+          <span class="text-gold-400 mr-0.5 sm:mr-1">01</span><span class="sm:hidden">Bambú</span><span class="hidden sm:inline">Red Bambú</span>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="slide-1"
+          data-tab-index="1"
+          class="pillar-tab px-1.5 sm:px-3 py-1.5 border border-white/10 font-mono text-[9.5px] sm:text-[11px] tracking-[0.06em] sm:tracking-[0.14em] uppercase text-ivory/55 hover:text-ivory text-center whitespace-nowrap focus:outline-none"
+        >
+          <span class="text-burgundy-400 mr-0.5 sm:mr-1">02</span>Newrock
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="slide-2"
+          data-tab-index="2"
+          class="pillar-tab px-1.5 sm:px-3 py-1.5 border border-white/10 font-mono text-[9.5px] sm:text-[11px] tracking-[0.06em] sm:tracking-[0.14em] uppercase text-ivory/55 hover:text-ivory text-center whitespace-nowrap focus:outline-none"
+        >
+          <span class="text-burgundy-400 mr-0.5 sm:mr-1">03</span><span class="sm:hidden">House</span><span class="hidden sm:inline">Fiesta House</span>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="slide-3"
+          data-tab-index="3"
+          class="pillar-tab px-1.5 sm:px-3 py-1.5 border border-white/10 font-mono text-[9.5px] sm:text-[11px] tracking-[0.06em] sm:tracking-[0.14em] uppercase text-ivory/55 hover:text-ivory text-center whitespace-nowrap focus:outline-none"
+        >
+          <span class="text-gold-400 mr-0.5 sm:mr-1">04</span><span class="sm:hidden">Paisana</span><span class="hidden sm:inline">Paisana Bebidas</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- ======================================================================
+         ESCENARIO CENTRAL: CARRUSEL INTERACTIVO TÁCTIL (4 TARJETAS MONOLÍTICAS)
+         ====================================================================== -->
+    <main class="flex-1 flex flex-col justify-center py-2 sm:py-3">
+
+      <!-- Ornamento Divisor Art Déco Superior -->
+      <div class="px-5 sm:px-8 mb-1.5 flex items-center justify-between text-[10px] font-mono tracking-[0.22em] text-gold-400/65 uppercase">
+        <span id="activeCategoryLabel">ALIANZA COMERCIAL · B2B</span>
+        <span class="flex items-center gap-1.5" id="swipeHintBadge">
+          <svg class="w-3.5 h-3.5 text-gold-400 animate-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M7 16l-4-4 4-4M17 8l4 4-4 4M3 12h18" />
+          </svg>
+          <span>DESLIZÁ</span>
+        </span>
+      </div>
+
+      <!-- Viewport Táctil del Carrusel -->
+      <section
+        class="carousel-viewport"
+        id="carouselViewport"
+        aria-roledescription="carousel"
+        aria-label="Propuestas destacadas"
+      >
+        <div class="carousel-track is-animating" id="carouselTrack">
+
+          <!-- ================================================================
+               TARJETA 01: FIDELIZACIÓN (RED BAMBÚ)
+               ================================================================ -->
+          <article
+            id="slide-0"
+            role="tabpanel"
+            aria-roledescription="slide"
+            aria-label="1 de 4: Red Bambú"
+            data-index="0"
+            class="carousel-slide is-active"
+          >
+            <div class="deco-card p-5 sm:p-7" style="--card-corner: #D4AF37;" data-card-accent="gold">
+              <div class="deco-inner-hairline"></div>
+              <span class="deco-corner dc-tl"></span>
+              <span class="deco-corner dc-tr"></span>
+              <span class="deco-corner dc-bl"></span>
+              <span class="deco-corner dc-br"></span>
+
+              <!-- Bloque Superior: Ventana Escénica Art Déco + Sello Brutalista -->
+              <div>
+                <div class="flex items-center justify-between pb-3 mb-4 border-b border-gold-500/20">
+                  <span class="font-mono text-[11px] tracking-[0.2em] text-gold-300 uppercase">
+                    N° 01 // FIDELIZACIÓN
+                  </span>
+                  <span class="px-2 py-0.5 bg-gold-500/15 border border-gold-400/40 font-mono text-[10px] tracking-[0.16em] text-gold-300 uppercase">
+                    RED BAMBÚ
+                  </span>
+                </div>
+
+                <!-- Ventana Visual Art Déco -->
+                <div class="relative h-36 sm:h-40 w-full mb-4 overflow-hidden border border-gold-500/30 bg-obsidian-950">
+                  <!-- Fondo Geométrico Art Déco Puro (siempre presente) -->
+                  <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_100%,rgba(212,175,55,0.28),transparent_70%),linear-gradient(180deg,#0A090E_0%,#14100B_100%)]"></div>
+                  <img
+                    src="assets/scenes/apertura-paisana.jpg"
+                    alt=""
+                    class="absolute inset-0 w-full h-full object-cover opacity-55 mix-blend-luminosity scale-105"
+                    onerror="this.style.display='none'"
+                  />
+                  <div class="absolute inset-0 bg-gradient-to-t from-obsidian-950 via-obsidian-950/35 to-transparent"></div>
+
+                  <!-- Sol Geométrico Art Déco en Vector Dorado -->
+                  <svg class="absolute inset-0 w-full h-full text-gold-400/45 pointer-events-none" viewBox="0 0 400 200" fill="none" aria-hidden="true">
+                    <path d="M200 190 L200 24 M200 190 L110 40 M200 190 L290 40 M200 190 L45 95 M200 190 L355 95" stroke="currentColor" stroke-width="0.9"/>
+                    <path d="M120 190 A80 80 0 0 1 280 190" stroke="currentColor" stroke-width="1.3"/>
+                    <path d="M85 190 A115 115 0 0 1 315 190" stroke="currentColor" stroke-width="0.75" stroke-dasharray="3 3"/>
+                    <polygon points="200,44 212,68 200,92 188,68" stroke="#F3DC9B" stroke-width="1.3" fill="rgba(212,175,55,0.16)"/>
+                  </svg>
+
+                  <div class="absolute bottom-3 left-3.5 right-3.5 flex items-end justify-between">
+                    <span class="font-mono text-[10px] tracking-[0.22em] text-gold-300/90 uppercase bg-obsidian-950/80 px-2.5 py-1 border border-gold-500/30 backdrop-blur-sm">
+                      COMUNIDAD &amp; BENEFICIOS
+                    </span>
+                    <span class="font-deco text-xs tracking-[0.2em] text-gold-300/80">I</span>
+                  </div>
+                </div>
+
+                <!-- Titular Escultórico -->
+                <h2 class=" leading-[0.96] mb-3.5">
+                  <span class="block font-deco font-black text-2xl sm:text-3xl tracking-[0.06em] text-ivory uppercase">
+                    RED BAMBÚ
+                  </span>
+                  <span class="block font-editorial italic font-bold text-3xl sm:text-[2.15rem] liquid-gold-text">
+                    Fidelización Real
+                  </span>
+                </h2>
+
+                <!-- Copy Exacto Solicitado -->
+                <p class="font-sans text-[15px] sm:text-base leading-relaxed text-ivory/90 font-normal mb-6">
+                  ¿Querés fidelizar tu clientela? Sumate a la red Bambú. Contactanos.
+                </p>
+              </div>
+
+              <!-- CTA Exacto: WhatsApp Red Bambú -->
+              <div class="pt-3 border-t border-gold-500/15 relative z-10">
+                <a
+                  href="https://wa.me/5492612141072?text=Hola,%20quiero%20sumarme%20a%20la%20Red%20Bamb%C3%BA%20para%20fidelizar%20mi%20clientela"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="cta-brutalist w-full flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 sm:py-4 bg-gradient-to-r from-gold-500 via-gold-400 to-gold-500 text-obsidian-950 font-sans font-extrabold text-xs sm:text-[13px] tracking-[0.14em] uppercase border border-gold-300 shadow-[0_10px_30px_rgba(201,162,77,0.28)] hover:shadow-[0_12px_38px_rgba(226,190,102,0.45)] focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-300"
+                >
+                  <span class="flex items-center gap-2.5">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M12.031 2c-5.516 0-9.999 4.486-9.999 10.002 0 1.766.461 3.489 1.337 5.008L2 22l5.132-1.346a9.957 9.957 0 0 0 4.896 1.289h.004c5.515 0 9.998-4.486 9.998-10.002A9.96 9.96 0 0 0 19.104 4.93 9.937 9.937 0 0 0 12.031 2zm5.82 14.127c-.245.691-1.425 1.321-1.976 1.404-.505.076-1.144.108-1.847-.115-.426-.135-.973-.316-1.676-.619-2.951-1.273-4.878-4.244-5.025-4.441-.147-.196-1.2-1.597-1.2-3.047 0-1.45.759-2.163 1.029-2.458.27-.295.588-.369.784-.369.196 0 .392.002.564.01.181.009.423-.069.662.505.245.59.833 2.04.907 2.187.073.148.122.32.024.516-.098.197-.147.32-.294.492-.147.172-.309.384-.441.516-.147.147-.301.307-.129.602.172.295.762 1.258 1.637 2.038 1.125 1.003 2.073 1.314 2.368 1.461.294.148.466.123.638-.074.172-.196.736-.86.932-1.155.196-.295.392-.246.662-.147.27.098 1.716.81 2.01.958.295.147.491.221.564.344.074.123.074.712-.171 1.403z"/>
+                    </svg>
+                    <span>SUMARME A RED BAMBÚ</span>
+                  </span>
+                  <span class="font-mono text-base leading-none">↗</span>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- ================================================================
+               TARJETA 02: EVENTO RETRO (NEWROCK)
+               ================================================================ -->
+          <article
+            id="slide-1"
+            role="tabpanel"
+            aria-roledescription="slide"
+            aria-label="2 de 4: Newrock Retro"
+            data-index="1"
+            class="carousel-slide"
+          >
+            <div class="deco-card p-5 sm:p-7" style="--card-corner: #C83E55;" data-card-accent="burgundy">
+              <div class="deco-inner-hairline"></div>
+              <span class="deco-corner dc-tl"></span>
+              <span class="deco-corner dc-tr"></span>
+              <span class="deco-corner dc-bl"></span>
+              <span class="deco-corner dc-br"></span>
+
+              <div>
+                <div class="flex items-center justify-between pb-3 mb-4 border-b border-burgundy-500/30">
+                  <span class="font-mono text-[11px] tracking-[0.2em] text-gold-300 uppercase">
+                    N° 02 // CLÁSICO RETRO
+                  </span>
+                  <span class="px-2 py-0.5 bg-burgundy-600/35 border border-burgundy-400/50 font-mono text-[10px] tracking-[0.16em] text-ivory uppercase">
+                    NEWROCK MZA
+                  </span>
+                </div>
+
+                <!-- Ventana Visual Art Déco Retro / Borgoña -->
+                <div class="relative h-36 sm:h-40 w-full mb-4 overflow-hidden border border-burgundy-500/40 bg-obsidian-950">
+                  <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(166,38,61,0.42),transparent_70%),linear-gradient(160deg,#13060A_0%,#07060A_100%)]"></div>
+                  <img
+                    src="assets/scenes/vinos-unicos.jpg"
+                    alt=""
+                    class="absolute inset-0 w-full h-full object-cover opacity-48 mix-blend-luminosity"
+                    onerror="this.style.display='none'"
+                  />
+                  <div class="absolute inset-0 bg-gradient-to-t from-obsidian-950 via-burgundy-900/35 to-transparent"></div>
+
+                  <!-- Geometría Art Déco Vinilo & Marquesina Retro -->
+                  <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 400 200" fill="none" aria-hidden="true">
+                    <circle cx="200" cy="100" r="68" stroke="rgba(212,175,55,0.42)" stroke-width="1.2"/>
+                    <circle cx="200" cy="100" r="52" stroke="rgba(212,72,96,0.45)" stroke-width="0.9" stroke-dasharray="6 4"/>
+                    <circle cx="200" cy="100" r="34" stroke="rgba(212,175,55,0.35)" stroke-width="1"/>
+                    <circle cx="200" cy="100" r="11" fill="rgba(166,38,61,0.55)" stroke="#F3DC9B" stroke-width="1.2"/>
+                    <path d="M24 28 H92 M308 28 H376 M24 172 H92 M308 172 H376" stroke="rgba(212,175,55,0.35)" stroke-width="1"/>
+                  </svg>
+
+                  <div class="absolute bottom-3 left-3.5 right-3.5 flex items-end justify-between">
+                    <span class="font-mono text-[10px] tracking-[0.22em] text-ivory/90 uppercase bg-obsidian-950/85 px-2.5 py-1 border border-burgundy-400/45 backdrop-blur-sm">
+                      EDICIÓN FIN DE AÑO
+                    </span>
+                    <span class="font-deco text-xs tracking-[0.2em] text-gold-300/80">II</span>
+                  </div>
+                </div>
+
+                <!-- Titular Escultórico -->
+                <h2 class="leading-[0.96] mb-3.5">
+                  <span class="block font-deco font-black text-2xl sm:text-3xl tracking-[0.06em] text-ivory uppercase">
+                    LA NEWROCK
+                  </span>
+                  <span class="block font-editorial italic font-bold text-3xl sm:text-[2.15rem] liquid-burgundy-text">
+                    Ícono Retro Mendocino
+                  </span>
+                </h2>
+
+                <!-- Copy Exacto Solicitado -->
+                <p class="font-sans text-[15px] sm:text-base leading-relaxed text-ivory/90 font-normal mb-6">
+                  Cerrá el año con un toque retro en la Newrock, la más icónica de Mendoza.
+                </p>
+              </div>
+
+              <!-- CTA Exacto: WhatsApp Reserva Newrock -->
+              <div class="pt-3 border-t border-burgundy-500/25 relative z-10">
+                <a
+                  href="https://wa.me/5492617094195?text=Hola,%20quiero%20reservar%20y%20cerrar%20el%20a%C3%B1o%20en%20Newrock"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="cta-brutalist w-full flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 sm:py-4 bg-gradient-to-r from-burgundy-600 via-burgundy-500 to-burgundy-600 text-ivory font-sans font-extrabold text-xs sm:text-[13px] tracking-[0.14em] uppercase border border-gold-400/55 shadow-[0_10px_30px_rgba(166,38,61,0.42)] hover:shadow-[0_14px_40px_rgba(212,72,96,0.55)] focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-300"
+                >
+                  <span class="flex items-center gap-2.5">
+                    <svg class="w-4 h-4 shrink-0 text-gold-300" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M12.031 2c-5.516 0-9.999 4.486-9.999 10.002 0 1.766.461 3.489 1.337 5.008L2 22l5.132-1.346a9.957 9.957 0 0 0 4.896 1.289h.004c5.515 0 9.998-4.486 9.998-10.002A9.96 9.96 0 0 0 19.104 4.93 9.937 9.937 0 0 0 12.031 2zm5.82 14.127c-.245.691-1.425 1.321-1.976 1.404-.505.076-1.144.108-1.847-.115-.426-.135-.973-.316-1.676-.619-2.951-1.273-4.878-4.244-5.025-4.441-.147-.196-1.2-1.597-1.2-3.047 0-1.45.759-2.163 1.029-2.458.27-.295.588-.369.784-.369.196 0 .392.002.564.01.181.009.423-.069.662.505.245.59.833 2.04.907 2.187.073.148.122.32.024.516-.098.197-.147.32-.294.492-.147.172-.309.384-.441.516-.147.147-.301.307-.129.602.172.295.762 1.258 1.637 2.038 1.125 1.003 2.073 1.314 2.368 1.461.294.148.466.123.638-.074.172-.196.736-.86.932-1.155.196-.295.392-.246.662-.147.27.098 1.716.81 2.01.958.295.147.491.221.564.344.074.123.074.712-.171 1.403z"/>
+                    </svg>
+                    <span>RESERVAR EN NEWROCK</span>
+                  </span>
+                  <span class="font-mono text-base leading-none text-gold-300">↗</span>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- ================================================================
+               TARJETA 03: FIESTA HOUSE
+               ================================================================ -->
+          <article
+            id="slide-2"
+            role="tabpanel"
+            aria-roledescription="slide"
+            aria-label="3 de 4: Fiesta House"
+            data-index="2"
+            class="carousel-slide"
+          >
+            <div class="deco-card p-5 sm:p-7" style="--card-corner: #E2BE66;" data-card-accent="burgundy">
+              <div class="deco-inner-hairline"></div>
+              <span class="deco-corner dc-tl"></span>
+              <span class="deco-corner dc-tr"></span>
+              <span class="deco-corner dc-bl"></span>
+              <span class="deco-corner dc-br"></span>
+
+              <div>
+                <div class="flex items-center justify-between pb-3 mb-4 border-b border-gold-500/25">
+                  <span class="font-mono text-[11px] tracking-[0.2em] text-gold-300 uppercase">
+                    N° 03 // ELECTRONIC NIGHT
+                  </span>
+                  <span class="px-2 py-0.5 bg-obsidian-800 border border-gold-400/45 font-mono text-[10px] tracking-[0.16em] text-gold-300 uppercase">
+                    ACCESO VIP
+                  </span>
+                </div>
+
+                <!-- Ventana Visual Brutalista / Prisma House -->
+                <div class="relative h-36 sm:h-40 w-full mb-4 overflow-hidden border border-gold-500/35 bg-obsidian-950">
+                  <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,rgba(212,175,55,0.22),transparent_60%),radial-gradient(circle_at_50%_95%,rgba(166,38,61,0.42),transparent_65%),#060609]"></div>
+                  <img
+                    src="assets/scenes/combos-previa.jpg"
+                    alt=""
+                    class="absolute inset-0 w-full h-full object-cover opacity-45 mix-blend-luminosity"
+                    onerror="this.style.display='none'"
+                  />
+                  <div class="absolute inset-0 bg-gradient-to-t from-obsidian-950 via-obsidian-950/45 to-transparent"></div>
+
+                  <!-- Arco Brutalista & Frecuencias Art Déco -->
+                  <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 400 200" fill="none" aria-hidden="true">
+                    <path d="M130 185 V88 A70 70 0 0 1 270 88 V185" stroke="rgba(226,190,102,0.5)" stroke-width="1.3"/>
+                    <path d="M148 185 V92 A52 52 0 0 1 252 92 V185" stroke="rgba(212,72,96,0.48)" stroke-width="1"/>
+                    <line x1="168" y1="145" x2="168" y2="95" stroke="#F3DC9B" stroke-width="2"/>
+                    <line x1="184" y1="155" x2="184" y2="75" stroke="#D44860" stroke-width="2"/>
+                    <line x1="200" y1="162" x2="200" y2="62" stroke="#F3DC9B" stroke-width="2.4"/>
+                    <line x1="216" y1="155" x2="216" y2="75" stroke="#D44860" stroke-width="2"/>
+                    <line x1="232" y1="145" x2="232" y2="95" stroke="#F3DC9B" stroke-width="2"/>
+                  </svg>
+
+                  <div class="absolute bottom-3 left-3.5 right-3.5 flex items-end justify-between">
+                    <span class="font-mono text-[10px] tracking-[0.22em] text-gold-300 uppercase bg-obsidian-950/85 px-2.5 py-1 border border-gold-500/35 backdrop-blur-sm">
+                      CUPOS LIMITADOS · MENDOZA
+                    </span>
+                    <span class="font-deco text-xs tracking-[0.2em] text-gold-300/80">III</span>
+                  </div>
+                </div>
+
+                <!-- Titular Escultórico -->
+                <h2 class="leading-[0.96] mb-3.5">
+                  <span class="block font-deco font-black text-2xl sm:text-3xl tracking-[0.06em] text-ivory uppercase">
+                    FIESTA HOUSE
+                  </span>
+                  <span class="block font-editorial italic font-bold text-3xl sm:text-[2.15rem] liquid-gold-text">
+                    Noche de Autor
+                  </span>
+                </h2>
+
+                <!-- Copy Exacto Solicitado -->
+                <p class="font-sans text-[15px] sm:text-base leading-relaxed text-ivory/90 font-normal mb-6">
+                  Asegurá tu lugar en la fiesta house más top de Mendoza.
+                </p>
+              </div>
+
+              <!-- CTA Exacto: WhatsApp Fiesta House -->
+              <div class="pt-3 border-t border-gold-500/20 relative z-10">
+                <a
+                  href="https://wa.me/5492617094195?text=Hola,%20quiero%20info%20y%20entradas%20para%20la%20fiesta%20house"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="cta-brutalist w-full flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 sm:py-4 bg-obsidian-900 hover:bg-burgundy-700/70 text-gold-300 font-sans font-extrabold text-xs sm:text-[13px] tracking-[0.14em] uppercase border-2 border-gold-400 shadow-[0_10px_30px_rgba(0,0,0,0.65)] hover:shadow-[0_12px_36px_rgba(212,175,55,0.28)] focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-300"
+                >
+                  <span class="flex items-center gap-2.5">
+                    <svg class="w-4 h-4 shrink-0 text-gold-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M12.031 2c-5.516 0-9.999 4.486-9.999 10.002 0 1.766.461 3.489 1.337 5.008L2 22l5.132-1.346a9.957 9.957 0 0 0 4.896 1.289h.004c5.515 0 9.998-4.486 9.998-10.002A9.96 9.96 0 0 0 19.104 4.93 9.937 9.937 0 0 0 12.031 2zm5.82 14.127c-.245.691-1.425 1.321-1.976 1.404-.505.076-1.144.108-1.847-.115-.426-.135-.973-.316-1.676-.619-2.951-1.273-4.878-4.244-5.025-4.441-.147-.196-1.2-1.597-1.2-3.047 0-1.45.759-2.163 1.029-2.458.27-.295.588-.369.784-.369.196 0 .392.002.564.01.181.009.423-.069.662.505.245.59.833 2.04.907 2.187.073.148.122.32.024.516-.098.197-.147.32-.294.492-.147.172-.309.384-.441.516-.147.147-.301.307-.129.602.172.295.762 1.258 1.637 2.038 1.125 1.003 2.073 1.314 2.368 1.461.294.148.466.123.638-.074.172-.196.736-.86.932-1.155.196-.295.392-.246.662-.147.27.098 1.716.81 2.01.958.295.147.491.221.564.344.074.123.074.712-.171 1.403z"/>
+                    </svg>
+                    <span>INFO Y ENTRADAS</span>
+                  </span>
+                  <span class="font-mono text-base leading-none">↗</span>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- ================================================================
+               TARJETA 04: PAISANA BEBIDAS (TIENDA ESTÁTICA / CATÁLOGO)
+               ================================================================ -->
+          <article
+            id="slide-3"
+            role="tabpanel"
+            aria-roledescription="slide"
+            aria-label="4 de 4: Paisana Bebidas"
+            data-index="3"
+            class="carousel-slide"
+          >
+            <div class="deco-card p-5 sm:p-7" style="--card-corner: #D4AF37;" data-card-accent="gold">
+              <div class="deco-inner-hairline"></div>
+              <span class="deco-corner dc-tl"></span>
+              <span class="deco-corner dc-tr"></span>
+              <span class="deco-corner dc-bl"></span>
+              <span class="deco-corner dc-br"></span>
+
+              <div>
+                <div class="flex items-center justify-between pb-3 mb-4 border-b border-gold-500/25">
+                  <span class="font-mono text-[11px] tracking-[0.2em] text-gold-300 uppercase">
+                    N° 04 // TIENDA OFICIAL
+                  </span>
+                  <span class="px-2 py-0.5 bg-gold-500/15 border border-gold-400/45 font-mono text-[10px] tracking-[0.16em] text-gold-300 uppercase">
+                    +570 ETIQUETAS
+                  </span>
+                </div>
+
+                <!-- Ventana Visual Cava & Sello Paisana -->
+                <div class="relative h-36 sm:h-40 w-full mb-4 overflow-hidden border border-gold-500/35 bg-obsidian-950">
+                  <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(226,190,102,0.28),transparent_68%),linear-gradient(180deg,#120C08_0%,#070609_100%)]"></div>
+                  <img
+                    src="assets/scenes/bodega-amiga.jpg"
+                    alt=""
+                    class="absolute inset-0 w-full h-full object-cover opacity-58 mix-blend-luminosity"
+                    onerror="this.style.display='none'"
+                  />
+                  <div class="absolute inset-0 bg-gradient-to-t from-obsidian-950 via-obsidian-950/40 to-transparent"></div>
+
+                  <!-- Marco Romboidal Art Déco Central -->
+                  <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 400 200" fill="none" aria-hidden="true">
+                    <polygon points="200,20 278,98 200,176 122,98" stroke="rgba(243,220,155,0.48)" stroke-width="1.2"/>
+                    <polygon points="200,34 264,98 200,162 136,98" stroke="rgba(166,38,61,0.52)" stroke-width="1"/>
+                    <line x1="32" y1="98" x2="112" y2="98" stroke="rgba(243,220,155,0.35)" stroke-width="1"/>
+                    <line x1="288" y1="98" x2="368" y2="98" stroke="rgba(243,220,155,0.35)" stroke-width="1"/>
+                  </svg>
+
+                  <!-- Medallón Central Paisana -->
+                  <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                    <div class="w-16 h-16 rounded-full p-[2px] bg-gradient-to-br from-gold-300 via-gold-500 to-burgundy-600 shadow-[0_8px_28px_rgba(0,0,0,0.85)]">
+                      <div class="w-full h-full rounded-full bg-obsidian-950 flex items-center justify-center overflow-hidden">
+                        <span class="font-deco font-black text-gold-300 text-lg">P</span>
+                        <img
+                          src="assets/logo-paisana.jpg"
+                          alt=""
+                          class="w-full h-full object-cover"
+                          onerror="this.style.display='none'"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="absolute bottom-3 left-3.5 right-3.5 flex items-end justify-between">
+                    <span class="font-mono text-[10px] tracking-[0.22em] text-gold-300 uppercase bg-obsidian-950/85 px-2.5 py-1 border border-gold-500/35 backdrop-blur-sm">
+                      COMBOS · VINOS · CAFÉ
+                    </span>
+                    <span class="font-deco text-xs tracking-[0.2em] text-gold-300/80">IV</span>
+                  </div>
+                </div>
+
+                <!-- Titular Escultórico -->
+                <h2 class="leading-[0.96] mb-3.5">
+                  <span class="block font-deco font-black text-2xl sm:text-3xl tracking-[0.06em] text-ivory uppercase">
+                    PAISANA BEBIDAS
+                  </span>
+                  <span class="block font-editorial italic font-bold text-3xl sm:text-[2.15rem] liquid-gold-text">
+                    Catálogo Selecto
+                  </span>
+                </h2>
+
+                <!-- Copy Exacto Solicitado -->
+                <p class="font-sans text-[15px] sm:text-base leading-relaxed text-ivory/90 font-normal mb-6">
+                  Todavía de Paisana.
+                </p>
+              </div>
+
+              <!-- CTA Exacto: Tienda de Bebidas Paisana (https://paisanabebidastiendaweb.pages.dev/) -->
+              <div class="pt-3 border-t border-gold-500/20 relative z-10">
+                <a
+                  id="paisanaStoreCta"
+                  href="https://paisanabebidastiendaweb.pages.dev/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="cta-brutalist w-full flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 sm:py-4 bg-gradient-to-r from-gold-500 via-gold-300 to-gold-500 text-obsidian-950 font-sans font-extrabold text-xs sm:text-[13px] tracking-[0.14em] uppercase border border-gold-300 shadow-[0_10px_30px_rgba(201,162,77,0.32)] hover:shadow-[0_14px_40px_rgba(243,220,155,0.5)] focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-300"
+                >
+                  <span class="flex items-center gap-2.5">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+                      <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+                      <line x1="3" y1="6" x2="21" y2="6" />
+                      <path d="M16 10a4 4 0 0 1-8 0" />
+                    </svg>
+                    <span>TIENDA PAISANA BEBIDAS</span>
+                  </span>
+                  <span class="font-mono text-base leading-none">↗</span>
+                </a>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           CONTROLES INFERIORES BRUTALISTAS + BARRAS DE PROGRESO POR TARJETA
+           ==================================================================== -->
+      <div class="px-5 sm:px-8 mt-2 flex items-center justify-between gap-4">
+        <!-- Botón Anterior -->
+        <button
+          type="button"
+          id="prevSlideBtn"
+          class="w-10 h-10 shrink-0 flex items-center justify-center border border-gold-500/35 hover:border-gold-300 bg-obsidian-900/85 hover:bg-gold-500/15 text-gold-300 font-mono text-sm transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-gold-300"
+          aria-label="Tarjeta anterior"
+        >
+          ←
+        </button>
+
+        <!-- 4 Rieles de Progreso Art Déco -->
+        <div class="flex-1 max-w-xs mx-auto grid grid-cols-4 gap-2" aria-label="Progreso del carrusel">
+          <button type="button" data-dot-index="0" aria-label="Ir a tarjeta 1" class="group py-2 focus:outline-none">
+            <span class="block h-[3px] w-full bg-white/15 overflow-hidden">
+              <span class="progress-segment-fill block h-full bg-gold-400" data-progress-bar="0"></span>
+            </span>
+          </button>
+          <button type="button" data-dot-index="1" aria-label="Ir a tarjeta 2" class="group py-2 focus:outline-none">
+            <span class="block h-[3px] w-full bg-white/15 overflow-hidden">
+              <span class="progress-segment-fill block h-full bg-burgundy-400" data-progress-bar="1"></span>
+            </span>
+          </button>
+          <button type="button" data-dot-index="2" aria-label="Ir a tarjeta 3" class="group py-2 focus:outline-none">
+            <span class="block h-[3px] w-full bg-white/15 overflow-hidden">
+              <span class="progress-segment-fill block h-full bg-gold-400" data-progress-bar="2"></span>
+            </span>
+          </button>
+          <button type="button" data-dot-index="3" aria-label="Ir a tarjeta 4" class="group py-2 focus:outline-none">
+            <span class="block h-[3px] w-full bg-white/15 overflow-hidden">
+              <span class="progress-segment-fill block h-full bg-gold-300" data-progress-bar="3"></span>
+            </span>
+          </button>
+        </div>
+
+        <!-- Botón Siguiente -->
+        <button
+          type="button"
+          id="nextSlideBtn"
+          class="w-10 h-10 shrink-0 flex items-center justify-center border border-gold-500/35 hover:border-gold-300 bg-obsidian-900/85 hover:bg-gold-500/15 text-gold-300 font-mono text-sm transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-gold-300"
+          aria-label="Tarjeta siguiente"
+        >
+          →
+        </button>
+      </div>
+    </main>
+
+    <!-- PIE DE PÁGINA DISCRETO Y NORMATIVO (HERENCIA DEL REPOSITORIO) -->
+    <footer class="w-full border-t border-gold-500/15 bg-obsidian-950/75 backdrop-blur-md px-4 sm:px-8 py-3 text-center flex flex-col sm:flex-row items-center justify-between gap-1.5">
+      <span class="font-mono text-[10px] tracking-[0.18em] text-gold-400/75 uppercase">
+        PAISANA BEBIDAS &amp; RED BAMBÚ · MENDOZA
+      </span>
+      <span class="font-sans text-[10px] text-ivory/40 tracking-wide">
+        Beber con moderación • Prohibida su venta a menores de 18 años • Ley 24.788
+      </span>
+    </footer>
+  </div>
+
+  <!-- ========================================================================
+       BÓVEDA MODAL QR DINÁMICA (EVOLUCIÓN DEL MONOLITO QR DEL REPOSITORIO)
+       Genera vectorialmente en vivo el QR de la tarjeta activa (0 dependencias)
+       ======================================================================== -->
+  <div
+    id="qrModal"
+    class="qr-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-5 bg-obsidian-950/85 backdrop-blur-lg"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="qrModalTitle"
+  >
+    <div class="qr-modal-panel relative w-full max-w-sm bg-obsidian-900 border border-gold-400/55 p-6 text-center shadow-[0_32px_90px_rgba(0,0,0,0.95)]">
+      <span class="deco-corner dc-tl"></span>
+      <span class="deco-corner dc-tr"></span>
+      <span class="deco-corner dc-bl"></span>
+      <span class="deco-corner dc-br"></span>
+
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-gold-500/20">
+        <span class="font-mono text-[10px] tracking-[0.2em] text-gold-400 uppercase" id="qrModalBadge">
+          ACCESO ÓPTICO DIRECTO
+        </span>
+        <button
+          type="button"
+          id="closeQrModalBtn"
+          class="w-7 h-7 flex items-center justify-center border border-white/15 hover:border-gold-400 text-ivory/70 hover:text-gold-300 font-mono text-xs"
+          aria-label="Cerrar ventana QR"
+        >
+          ✕
+        </button>
+      </div>
+
+      <h3 id="qrModalTitle" class="font-deco font-bold text-lg tracking-[0.1em] text-ivory uppercase mb-1">
+        RED BAMBÚ
+      </h3>
+      <p class="font-sans text-xs text-ivory/65 mb-4">
+        Escaneá con tu cámara para abrir esta propuesta en otro dispositivo.
+      </p>
+
+      <div class="mx-auto w-52 h-52 p-3 bg-[#FFFDF7] border-4 border-gold-500/30 shadow-inner grid place-items-center" id="qrModalSvgMount"></div>
+
+      <a
+        id="qrModalDirectLink"
+        href="#"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="mt-5 inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 border border-gold-400/50 bg-gold-500/10 hover:bg-gold-500/20 font-mono text-[11px] tracking-[0.16em] text-gold-300 uppercase transition-colors"
+      >
+        <span>ABRIR ENLACE DIRECTO</span>
+        <span>↗</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MOTOR MONOLÍTICO EN VANILLA JAVASCRIPT (CERO DEPENDENCIAS EXTERNAS)
+       ======================================================================== -->
+  <script>
+    (function () {
+      "use strict";
+
+      /**
+       * ======================================================================
+       * CONFIGURACIÓN CENTRAL DE ENLACES Y ESCENAS
+       * Podés cambiar PAISANA_STORE_URL aquí si actualizás el dominio del catálogo.
+       * ======================================================================
+       */
+      const PAISANA_STORE_URL = "https://paisanabebidastiendaweb.pages.dev/";
+
+      const SLIDES_DATA = [
+        {
+          id: "red-bambu",
+          number: "01",
+          title: "RED BAMBÚ",
+          category: "ALIANZA COMERCIAL · FIDELIZACIÓN B2B",
+          theme: "gold",
+          scene: "assets/scenes/apertura-paisana.jpg",
+          url: "https://wa.me/5492612141072?text=Hola,%20quiero%20sumarme%20a%20la%20Red%20Bamb%C3%BA%20para%20fidelizar%20mi%20clientela"
+        },
+        {
+          id: "newrock",
+          number: "02",
+          title: "LA NEWROCK",
+          category: "EVENTO RETRO · CIERRE DE AÑO",
+          theme: "burgundy",
+          scene: "assets/scenes/vinos-unicos.jpg",
+          url: "https://wa.me/5492617094195?text=Hola,%20quiero%20reservar%20y%20cerrar%20el%20a%C3%B1o%20en%20Newrock"
+        },
+        {
+          id: "fiesta-house",
+          number: "03",
+          title: "FIESTA HOUSE",
+          category: "HOUSE SESSION · MENDOZA VIP",
+          theme: "crimson",
+          scene: "assets/scenes/combos-previa.jpg",
+          url: "https://wa.me/5492617094195?text=Hola,%20quiero%20info%20y%20entradas%20para%20la%20fiesta%20house"
+        },
+        {
+          id: "paisana-bebidas",
+          number: "04",
+          title: "PAISANA BEBIDAS",
+          category: "TIENDA ESTÁTICA & CATÁLOGO OFICIAL",
+          theme: "reserve",
+          scene: "assets/scenes/bodega-amiga.jpg",
+          url: PAISANA_STORE_URL
+        }
+      ];
+
+      // Sincroniza el botón de Paisana con la constante PAISANA_STORE_URL
+      const paisanaCtaEl = document.getElementById("paisanaStoreCta");
+      if (paisanaCtaEl) {
+        paisanaCtaEl.href = PAISANA_STORE_URL;
+      }
+
+      /* ======================================================================
+         1. GENERADOR QR VECTORIAL SANITIZADO (HEREDADO DE app.js DEL REPO)
+         Soporta versiones 1 a 8 (hasta 152 bytes UTF-8 para enlaces largos de WhatsApp)
+         ====================================================================== */
+      const DynamicQrSvg = (function () {
+        const VERSIONS = [
+          null,
+          { size: 21, dataBytes: 16, ecBytes: 10, blocks: 1, align: [] },
+          { size: 25, dataBytes: 28, ecBytes: 16, blocks: 1, align: [6, 18] },
+          { size: 29, dataBytes: 44, ecBytes: 13, blocks: 2, align: [6, 22] },
+          { size: 33, dataBytes: 64, ecBytes: 18, blocks: 2, align: [6, 26] },
+          { size: 37, dataBytes: 86, ecBytes: 24, blocks: 2, align: [6, 30] },
+          { size: 41, dataBytes: 108, ecBytes: 16, blocks: 4, align: [6, 34], fmt: 0x5412 },
+          { size: 45, dataBytes: 156, ecBytes: 20, blocks: 2, align: [6, 22, 38], fmt: 0x77c4 },
+          { size: 49, dataBytes: 194, ecBytes: 24, blocks: 2, align: [6, 24, 42], fmt: 0x77c4 }
+        ];
+
+        const EXP = new Uint8Array(512);
+        const LOG = new Uint8Array(256);
+        (function initGF() {
+          let v = 1;
+          for (let i = 0; i < 255; i++) {
+            EXP[i] = v;
+            LOG[v] = i;
+            v <<= 1;
+            if (v & 0x100) v ^= 0x11d;
+          }
+          for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+        })();
+
+        const gfMul = (a, b) => (a === 0 || b === 0 ? 0 : EXP[LOG[a] + LOG[b]]);
+
+        function rsEncode(data, ecLen) {
+          let gen = [1];
+          for (let i = 0; i < ecLen; i++) {
+            const next = new Array(gen.length + 1).fill(0);
+            const f = EXP[i];
+            for (let j = 0; j < gen.length; j++) {
+              next[j] ^= gen[j];
+              next[j + 1] ^= gfMul(gen[j], f);
+            }
+            gen = next;
+          }
+          const msg = new Uint8Array(data.length + ecLen);
+          msg.set(data, 0);
+          for (let i = 0; i < data.length; i++) {
+            const coef = msg[i];
+            if (coef !== 0) {
+              for (let j = 0; j < gen.length; j++) msg[i + j] ^= gfMul(gen[j], coef);
+            }
+          }
+          return msg.slice(data.length);
+        }
+
+        function buildSvgNode(text) {
+          const bytes = new TextEncoder().encode(text);
+          let ver = 1;
+          while (ver <= 8 && VERSIONS[ver].dataBytes - 2 < bytes.length) ver++;
+          if (ver > 8) return null;
+
+          const spec = VERSIONS[ver];
+          const bits = [];
+          const push = (val, len) => {
+            for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+          };
+
+          push(0b0100, 4);
+          push(bytes.length, 8);
+          for (const b of bytes) push(b, 8);
+          const maxBits = spec.dataBytes * 8;
+          for (let i = 0; i < 4 && bits.length < maxBits; i++) bits.push(0);
+          while (bits.length % 8 !== 0) bits.push(0);
+
+          const pads = [0xec, 0x11];
+          let pIdx = 0;
+          while (bits.length < maxBits) push(pads[pIdx++ % 2], 8);
+
+          const cw = new Uint8Array(spec.dataBytes);
+          for (let i = 0; i < spec.dataBytes; i++) {
+            let byte = 0;
+            for (let b = 0; b < 8; b++) byte = (byte << 1) | bits[i * 8 + b];
+            cw[i] = byte;
+          }
+
+          const blockLen = spec.dataBytes / spec.blocks;
+          const dBlocks = [];
+          const eBlocks = [];
+          for (let b = 0; b < spec.blocks; b++) {
+            const slice = cw.slice(b * blockLen, (b + 1) * blockLen);
+            dBlocks.push(slice);
+            eBlocks.push(rsEncode(slice, spec.ecBytes));
+          }
+
+          const stream = [];
+          for (let i = 0; i < blockLen; i++) {
+            for (let b = 0; b < spec.blocks; b++) stream.push(dBlocks[b][i]);
+          }
+          for (let i = 0; i < spec.ecBytes; i++) {
+            for (let b = 0; b < spec.blocks; b++) stream.push(eBlocks[b][i]);
+          }
+
+          const N = spec.size;
+          const grid = Array.from({ length: N }, () => new Int8Array(N));
+          const resv = Array.from({ length: N }, () => new Uint8Array(N));
+
+          const placeFinder = (r0, c0) => {
+            for (let r = -1; r <= 7; r++) {
+              for (let c = -1; c <= 7; c++) {
+                const rr = r0 + r, cc = c0 + c;
+                if (rr < 0 || rr >= N || cc < 0 || cc >= N) continue;
+                const inBox = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+                const ring = r === 0 || r === 6 || c === 0 || c === 6;
+                const core = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+                grid[rr][cc] = inBox && (ring || core) ? 1 : 0;
+                resv[rr][cc] = 1;
+              }
+            }
+          };
+
+          placeFinder(0, 0);
+          placeFinder(0, N - 7);
+          placeFinder(N - 7, 0);
+
+          for (const r0 of spec.align) {
+            for (const c0 of spec.align) {
+              if (resv[r0][c0]) continue;
+              for (let r = -2; r <= 2; r++) {
+                for (let c = -2; c <= 2; c++) {
+                  grid[r0 + r][c0 + c] = Math.max(Math.abs(r), Math.abs(c)) !== 1 ? 1 : 0;
+                  resv[r0 + r][c0 + c] = 1;
+                }
+              }
+            }
+          }
+
+          for (let i = 8; i < N - 8; i++) {
+            if (!resv[6][i]) { grid[6][i] = i % 2 === 0 ? 1 : 0; resv[6][i] = 1; }
+            if (!resv[i][6]) { grid[i][6] = i % 2 === 0 ? 1 : 0; resv[i][6] = 1; }
+          }
+
+          grid[4 * ver + 9][8] = 1;
+          resv[4 * ver + 9][8] = 1;
+          for (let i = 0; i < 9; i++) { resv[8][i] = 1; resv[i][8] = 1; }
+          for (let i = 0; i < 8; i++) { resv[8][N - 1 - i] = 1; resv[N - 1 - i][8] = 1; }
+
+          // Version info block for version >= 7
+          if (ver >= 7) {
+            const vInfo = ver === 7 ? 0x07c94 : 0x085bc;
+            for (let i = 0; i < 18; i++) {
+              const bit = (vInfo >>> i) & 1;
+              const a = Math.floor(i / 3);
+              const b = (i % 3) + N - 11;
+              grid[a][b] = bit; resv[a][b] = 1;
+              grid[b][a] = bit; resv[b][a] = 1;
+            }
+          }
+
+          const outBits = [];
+          for (const byte of stream) {
+            for (let b = 7; b >= 0; b--) outBits.push((byte >>> b) & 1);
+          }
+
+          let ptr = 0;
+          let up = true;
+          for (let col = N - 1; col >= 1; col -= 2) {
+            if (col === 6) col--;
+            for (let s = 0; s < N; s++) {
+              const r = up ? N - 1 - s : s;
+              for (let dx = 0; dx < 2; dx++) {
+                const c = col - dx;
+                if (!resv[r][c]) {
+                  const bit = ptr < outBits.length ? outBits[ptr++] : 0;
+                  grid[r][c] = (r + c) % 2 === 0 ? bit ^ 1 : bit;
+                }
+              }
+            }
+            up = !up;
+          }
+
+          const fmt = spec.fmt || 0x5412;
+          const fBits = Array.from({ length: 15 }, (_, i) => (fmt >>> i) & 1);
+          const pos = [
+            [8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [8, 7], [8, 8],
+            [7, 8], [5, 8], [4, 8], [3, 8], [2, 8], [1, 8], [0, 8]
+          ];
+          for (let i = 0; i < 15; i++) grid[pos[i][0]][pos[i][1]] = fBits[14 - i];
+          for (let i = 0; i < 7; i++) grid[N - 1 - i][8] = fBits[14 - i];
+          for (let i = 7; i < 15; i++) grid[8][N - 15 + i] = fBits[14 - i];
+
+          const quiet = 2;
+          const total = N + quiet * 2;
+          let d = "";
+          for (let r = 0; r < N; r++) {
+            for (let c = 0; c < N; c++) {
+              if (grid[r][c]) d += `M${c + quiet},${r + quiet}h1v1h-1z`;
+            }
+          }
+
+          const ns = "http://www.w3.org/2000/svg";
+          const svg = document.createElementNS(ns, "svg");
+          svg.setAttribute("viewBox", `0 0 ${total} ${total}`);
+          svg.setAttribute("shape-rendering", "crispEdges");
+          svg.style.width = "100%";
+          svg.style.height = "100%";
+
+          const rect = document.createElementNS(ns, "rect");
+          rect.setAttribute("width", String(total));
+          rect.setAttribute("height", String(total));
+          rect.setAttribute("fill", "#FFFDF7");
+
+          const path = document.createElementNS(ns, "path");
+          path.setAttribute("d", d);
+          path.setAttribute("fill", "#08070B");
+
+          svg.appendChild(rect);
+          svg.appendChild(path);
+          return svg;
+        }
+
+        return { buildSvgNode };
+      })();
+
+      /* ======================================================================
+         2. LIENZO DE ESPIRAL ÁUREA Y POLVO DE ORO/BORGOÑA (HERENCIA DE #phiCanvas)
+         ====================================================================== */
+      const PHI = 1.618033988749895;
+      const GOLDEN_ANGLE = (2 * Math.PI) / (PHI * PHI);
+
+      class AmbientPhiCanvas {
+        constructor(canvas) {
+          this.canvas = canvas;
+          this.ctx = canvas.getContext("2d");
+          this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+          this.w = 0;
+          this.h = 0;
+          this.accentMode = "gold";
+          this.particles = [];
+
+          for (let i = 0; i < 55; i++) {
+            this.particles.push({
+              xFrac: (i * PHI) % 1,
+              yFrac: (i * PHI * PHI) % 1,
+              r: i % 9 === 0 ? 2.1 : i % 3 === 0 ? 1.35 : 0.85,
+              speedY: 0.006 + (i % 5) * 0.0025,
+              phase: i * GOLDEN_ANGLE,
+              isBurgundy: i % 3 === 0
+            });
+          }
+
+          this.resize();
+          window.addEventListener("resize", () => this.resize(), { passive: true });
+        }
+
+        resize() {
+          this.w = window.innerWidth;
+          this.h = window.innerHeight;
+          this.canvas.width = Math.floor(this.w * this.dpr);
+          this.canvas.height = Math.floor(this.h * this.dpr);
+          this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+        }
+
+        setTheme(theme) {
+          this.accentMode = theme;
+        }
+
+        render(sec) {
+          const ctx = this.ctx;
+          const w = this.w;
+          const h = this.h;
+          ctx.clearRect(0, 0, w, h);
+
+          // Partículas ascendentes sutiles
+          for (let i = 0; i < this.particles.length; i++) {
+            const p = this.particles[i];
+            const yNorm = ((p.yFrac - (sec * p.speedY) % 1) + 1) % 1;
+            const x = p.xFrac * w + Math.sin(sec * 0.4 + p.phase) * 18;
+            const y = yNorm * h;
+            const alpha = Math.sin(yNorm * Math.PI) * 0.24;
+
+            ctx.beginPath();
+            ctx.arc(x, y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = p.isBurgundy
+              ? `rgba(196, 56, 80, ${alpha.toFixed(3)})`
+              : `rgba(226, 190, 102, ${alpha.toFixed(3)})`;
+            ctx.fill();
+          }
+
+          // Espiral logarítmica áurea tenue centrada tras la tarjeta activa
+          const cx = w * 0.5;
+          const cy = h * 0.5;
+          const b = (2 * Math.log(PHI)) / Math.PI;
+          const maxR = Math.hypot(w, h) * 0.65;
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(-sec * 0.035);
+          ctx.beginPath();
+
+          for (let theta = 2.0; theta <= Math.PI * 4.5; theta += 0.06) {
+            const r = 7 * Math.exp(b * theta);
+            if (r > maxR) break;
+            const sx = Math.cos(theta) * r;
+            const sy = Math.sin(theta) * r;
+            if (theta === 2.0) ctx.moveTo(sx, sy);
+            else ctx.lineTo(sx, sy);
+          }
+
+          const strokeRgb =
+            this.accentMode === "burgundy" || this.accentMode === "crimson"
+              ? "196, 56, 80"
+              : "212, 175, 55";
+          ctx.strokeStyle = `rgba(${strokeRgb}, 0.085)`;
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      /* ======================================================================
+         3. MOTOR DE CARRUSEL INTERACTIVO TÁCTIL + DOBLE BUFFER ESCÉNICO
+         ====================================================================== */
+      const viewport = document.getElementById("carouselViewport");
+      const track = document.getElementById("carouselTrack");
+      const slideEls = Array.from(track.querySelectorAll(".carousel-slide"));
+      const tabEls = Array.from(document.querySelectorAll("[data-tab-index]"));
+      const dotBtns = Array.from(document.querySelectorAll("[data-dot-index]"));
+      const progressBars = Array.from(document.querySelectorAll("[data-progress-bar]"));
+
+      const activeSlideNumberEl = document.getElementById("activeSlideNumber");
+      const activeCategoryLabelEl = document.getElementById("activeCategoryLabel");
+      const swipeHintBadgeEl = document.getElementById("swipeHintBadge");
+      const backdropA = document.getElementById("backdropA");
+      const backdropB = document.getElementById("backdropB");
+
+      const prevBtn = document.getElementById("prevSlideBtn");
+      const nextBtn = document.getElementById("nextSlideBtn");
+
+      // Modal QR
+      const qrModal = document.getElementById("qrModal");
+      const openQrBtn = document.getElementById("openQrModalBtn");
+      const closeQrBtn = document.getElementById("closeQrModalBtn");
+      const qrModalTitle = document.getElementById("qrModalTitle");
+      const qrModalSvgMount = document.getElementById("qrModalSvgMount");
+      const qrModalDirectLink = document.getElementById("qrModalDirectLink");
+
+      const phiCanvas = new AmbientPhiCanvas(document.getElementById("phiCanvas"));
+
+      // Precarga silenciosa de escenas locales si existen
+      SLIDES_DATA.forEach((item) => {
+        const img = new Image();
+        img.src = item.scene;
+      });
+
+      let activeIndex = 0;
+      let backdropSlot = "A";
+      let currentTranslateX = 0;
+
+      // Estado de interacción táctil / puntero
+      let isDragging = false;
+      let axisLocked = null; // 'x' | 'y' | null
+      let startX = 0;
+      let startY = 0;
+      let deltaX = 0;
+      let dragStartTime = 0;
+      let suppressNextClick = false;
+
+      // Auto-avance suave (pausado al interactuar o abrir modal)
+      const AUTO_DURATION_SEC = 8.5;
+      let slideElapsedSec = 0;
+      let isHoverPaused = false;
+      let isModalOpen = false;
+
+      function getGeometry() {
+        const vWidth = viewport.clientWidth;
+        const sWidth = slideEls[0].offsetWidth;
+        const style = window.getComputedStyle(track);
+        const gap = parseFloat(style.columnGap || style.gap || "18") || 18;
+        return { vWidth, sWidth, gap, step: sWidth + gap };
+      }
+
+      function computeTargetX(index) {
+        const { vWidth, sWidth, step } = getGeometry();
+        const centerOffset = (vWidth - sWidth) * 0.5;
+        return centerOffset - index * step;
+      }
+
+      function applyTrackTransform(x, animate) {
+        track.classList.toggle("is-animating", Boolean(animate));
+        currentTranslateX = x;
+        track.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
+      }
+
+      function crossfadeBackdrop(scenePath, idx) {
+        const incoming = backdropSlot === "A" ? backdropB : backdropA;
+        const outgoing = backdropSlot === "A" ? backdropA : backdropB;
+
+        incoming.style.backgroundImage = `url("${encodeURI(scenePath)}")`;
+        incoming.classList.remove("motion-a", "motion-b", "active");
+        void incoming.offsetWidth;
+        incoming.classList.add(idx % 2 === 0 ? "motion-a" : "motion-b", "active");
+        outgoing.classList.remove("active");
+        backdropSlot = backdropSlot === "A" ? "B" : "A";
+      }
+
+      function updateProgressBars() {
+        progressBars.forEach((bar, idx) => {
+          if (idx < activeIndex) {
+            bar.style.width = "100%";
+          } else if (idx > activeIndex) {
+            bar.style.width = "0%";
+          } else {
+            const pct = Math.min(100, (slideElapsedSec / AUTO_DURATION_SEC) * 100);
+            bar.style.width = `${pct.toFixed(1)}%`;
+          }
+        });
+      }
+
+      function goToSlide(index, options = {}) {
+        const total = SLIDES_DATA.length;
+        const wrapped = options.wrap
+          ? ((index % total) + total) % total
+          : Math.max(0, Math.min(total - 1, index));
+
+        const changed = wrapped !== activeIndex || options.force;
+        activeIndex = wrapped;
+        slideElapsedSec = 0;
+
+        applyTrackTransform(computeTargetX(activeIndex), options.animate !== false);
+
+        slideEls.forEach((el, idx) => {
+          const isCurrent = idx === activeIndex;
+          el.classList.toggle("is-active", isCurrent);
+          el.setAttribute("aria-hidden", isCurrent ? "false" : "true");
+        });
+
+        tabEls.forEach((tab, idx) => {
+          const selected = idx === activeIndex;
+          tab.setAttribute("aria-selected", selected ? "true" : "false");
+          if (selected && !options.skipTabScroll) {
+            tab.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+          }
+        });
+
+        if (changed) {
+          const meta = SLIDES_DATA[activeIndex];
+          document.body.setAttribute("data-theme", meta.theme);
+          phiCanvas.setTheme(meta.theme);
+          activeSlideNumberEl.textContent = meta.number;
+          activeCategoryLabelEl.textContent = meta.category;
+          crossfadeBackdrop(meta.scene, activeIndex);
+        }
+
+        if (options.userInitiated && swipeHintBadgeEl) {
+          swipeHintBadgeEl.style.opacity = "0.35";
+        }
+
+        updateProgressBars();
+      }
+
+      /* ======================================================================
+         GESTOS TÁCTILES (MOBILE SWIPE) Y ARRASTRE DE RATÓN (DESKTOP DRAG)
+         ====================================================================== */
+      function beginDrag(clientX, clientY) {
+        isDragging = true;
+        axisLocked = null;
+        startX = clientX;
+        startY = clientY;
+        deltaX = 0;
+        dragStartTime = performance.now();
+        track.classList.remove("is-animating");
+      }
+
+      function moveDrag(clientX, clientY, rawEvent) {
+        if (!isDragging) return;
+        const dx = clientX - startX;
+        const dy = clientY - startY;
+
+        if (!axisLocked) {
+          if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+          axisLocked = Math.abs(dx) >= Math.abs(dy) ? "x" : "y";
+        }
+
+        if (axisLocked === "y") {
+          isDragging = false;
+          applyTrackTransform(computeTargetX(activeIndex), true);
+          return;
+        }
+
+        if (rawEvent && rawEvent.cancelable) {
+          rawEvent.preventDefault();
+        }
+
+        deltaX = dx;
+        if (Math.abs(deltaX) > 8) {
+          suppressNextClick = true;
+        }
+
+        // Resistencia elástica suave en los extremos primero y último
+        const atStart = activeIndex === 0 && deltaX > 0;
+        const atEnd = activeIndex === SLIDES_DATA.length - 1 && deltaX < 0;
+        const effectiveDx = (atStart || atEnd) ? deltaX * 0.28 : deltaX;
+
+        applyTrackTransform(computeTargetX(activeIndex) + effectiveDx, false);
+      }
+
+      function endDrag() {
+        if (!isDragging) return;
+        isDragging = false;
+
+        if (axisLocked !== "x") {
+          applyTrackTransform(computeTargetX(activeIndex), true);
+          return;
+        }
+
+        const { sWidth } = getGeometry();
+        const elapsedMs = Math.max(1, performance.now() - dragStartTime);
+        const velocity = deltaX / elapsedMs; // px/ms
+
+        const distanceThreshold = Math.min(95, sWidth * 0.2);
+        let targetIndex = activeIndex;
+
+        if (deltaX < -distanceThreshold || velocity < -0.35) {
+          targetIndex = Math.min(SLIDES_DATA.length - 1, activeIndex + 1);
+        } else if (deltaX > distanceThreshold || velocity > 0.35) {
+          targetIndex = Math.max(0, activeIndex - 1);
+        }
+
+        goToSlide(targetIndex, { animate: true, userInitiated: true });
+        setTimeout(() => {
+          suppressNextClick = false;
+        }, 240);
+      }
+
+      // Eventos Touch nativos (iOS Safari / Android Chrome ultra-fluidos)
+      viewport.addEventListener("touchstart", (e) => {
+        if (e.touches.length !== 1) return;
+        beginDrag(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+
+      viewport.addEventListener("touchmove", (e) => {
+        if (!isDragging || e.touches.length !== 1) return;
+        moveDrag(e.touches[0].clientX, e.touches[0].clientY, e);
+      }, { passive: false });
+
+      viewport.addEventListener("touchend", endDrag, { passive: true });
+      viewport.addEventListener("touchcancel", endDrag, { passive: true });
+
+      // Arrastre con mouse en escritorio
+      viewport.addEventListener("mousedown", (e) => {
+        if (e.button !== 0) return;
+        // Permite clic limpio en botones CTA sin interferir salvo que arrastre
+        beginDrag(e.clientX, e.clientY);
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        if (!isDragging) return;
+        moveDrag(e.clientX, e.clientY, e);
+      });
+
+      window.addEventListener("mouseup", endDrag);
+
+      // Evita disparos accidentales de enlaces al soltar un arrastre largo
+      track.addEventListener("click", (e) => {
+        if (suppressNextClick) {
+          e.preventDefault();
+          e.stopPropagation();
+          suppressNextClick = false;
+          return;
+        }
+        // Si el usuario hace clic sobre una tarjeta vecina asomada, navega hacia ella
+        const clickedSlide = e.target.closest(".carousel-slide");
+        if (clickedSlide) {
+          const idx = Number(clickedSlide.dataset.index);
+          if (!Number.isNaN(idx) && idx !== activeIndex) {
+            e.preventDefault();
+            goToSlide(idx, { animate: true, userInitiated: true });
+          }
+        }
+      }, true);
+
+      // Evita arrastre fantasma de imágenes o enlaces en desktop
+      track.addEventListener("dragstart", (e) => e.preventDefault());
+
+      // Pestañas superiores, puntos de progreso y flechas
+      tabEls.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const idx = Number(tab.dataset.tabIndex);
+          goToSlide(idx, { animate: true, userInitiated: true });
+        });
+      });
+
+      dotBtns.forEach((dot) => {
+        dot.addEventListener("click", () => {
+          const idx = Number(dot.dataset.dotIndex);
+          goToSlide(idx, { animate: true, userInitiated: true });
+        });
+      });
+
+      prevBtn.addEventListener("click", () => {
+        goToSlide(activeIndex - 1, { animate: true, wrap: true, userInitiated: true });
+      });
+
+      nextBtn.addEventListener("click", () => {
+        goToSlide(activeIndex + 1, { animate: true, wrap: true, userInitiated: true });
+      });
+
+      // Navegación por teclado (Accesibilidad UX)
+      window.addEventListener("keydown", (e) => {
+        if (isModalOpen) {
+          if (e.key === "Escape") closeQrModal();
+          return;
+        }
+        if (e.key === "ArrowRight") {
+          goToSlide(activeIndex + 1, { animate: true, wrap: true, userInitiated: true });
+        } else if (e.key === "ArrowLeft") {
+          goToSlide(activeIndex - 1, { animate: true, wrap: true, userInitiated: true });
+        }
+      });
+
+      // Pausa inteligente al apoyar el cursor o enfocar botones
+      viewport.addEventListener("mouseenter", () => { isHoverPaused = true; });
+      viewport.addEventListener("mouseleave", () => { isHoverPaused = false; });
+      viewport.addEventListener("focusin", () => { isHoverPaused = true; });
+      viewport.addEventListener("focusout", () => { isHoverPaused = false; });
+
+      // Recalcular centrado exacto al rotar móvil o redimensionar ventana
+      window.addEventListener("resize", () => {
+        applyTrackTransform(computeTargetX(activeIndex), false);
+      }, { passive: true });
+
+      /* ======================================================================
+         MODAL DE CÓDIGO QR DINÁMICO POR TARJETA
+         ====================================================================== */
+      function openQrModal() {
+        const current = SLIDES_DATA[activeIndex];
+        isModalOpen = true;
+        qrModalTitle.textContent = current.title;
+        qrModalDirectLink.href = current.url;
+
+        const svgNode = DynamicQrSvg.buildSvgNode(current.url);
+        if (svgNode) {
+          qrModalSvgMount.replaceChildren(svgNode);
+        }
+        qrModal.classList.add("is-open");
+      }
+
+      function closeQrModal() {
+        isModalOpen = false;
+        qrModal.classList.remove("is-open");
+      }
+
+      openQrBtn.addEventListener("click", openQrModal);
+      closeQrBtn.addEventListener("click", closeQrModal);
+      qrModal.addEventListener("click", (e) => {
+        if (e.target === qrModal) closeQrModal();
+      });
+
+      /* ======================================================================
+         BUCLE PRINCIPAL 60FPS (CANVAS ÁUREO + PROGRESO DE CARRUSEL)
+         ====================================================================== */
+      let lastMs = performance.now();
+      let totalSec = 0;
+
+      function tick(now) {
+        const dt = Math.min(Math.max((now - lastMs) / 1000, 0), 0.2);
+        lastMs = now;
+        totalSec += dt;
+
+        if (!isDragging && !isHoverPaused && !isModalOpen && document.visibilityState === "visible") {
+          slideElapsedSec += dt;
+          if (slideElapsedSec >= AUTO_DURATION_SEC) {
+            goToSlide(activeIndex + 1, { animate: true, wrap: true });
+          } else {
+            updateProgressBars();
+          }
+        }
+
+        phiCanvas.render(totalSec);
+        requestAnimationFrame(tick);
+      }
+
+      // Inicialización inmediata
+      goToSlide(0, { animate: false, force: true, skipTabScroll: true });
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
